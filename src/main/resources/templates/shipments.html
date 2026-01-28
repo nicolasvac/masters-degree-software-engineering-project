@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista Spedizioni - SmartTrack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .filters-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .filters-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .filter-group input,
+        .filter-group select {
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        .badge-info {
+            background: #17a2b8;
+            color: white;
+        }
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <span>Lista Spedizioni</span>
+            <a th:href="@{/web/newShipment}" class="btn btn-primary">+ Nuova Spedizione</a>
+        </h1>
+        
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div th:if="${info}" class="alert alert-info" th:text="${info}"></div>
+        
+        <div class="filters-section">
+            <div class="filters-title">Filtri di Ricerca</div>
+            <form th:action="@{/web/shipments}" method="get">
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label for="startDate">Data Inizio</label>
+                        <input type="date" id="startDate" name="startDate" th:value="${startDate}">
+                    </div>
+                    <div class="filter-group">
+                        <label for="endDate">Data Fine</label>
+                        <input type="date" id="endDate" name="endDate" th:value="${endDate}">
+                    </div>
+                    <div class="filter-group">
+                        <label for="trackingActive">Stato Tracking</label>
+                        <select id="trackingActive" name="trackingActive">
+                            <option value="">Tutti</option>
+                            <option value="true" th:selected="${trackingActive == 'true'}">Attivo</option>
+                            <option value="false" th:selected="${trackingActive == 'false'}">Inattivo</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="deviceId">Device Associato</label>
+                        <select id="deviceId" name="deviceId">
+                            <option value="">Tutti</option>
+                            <option th:each="device : ${devices}" 
+                                    th:value="${device.id}" 
+                                    th:text="'Device ' + ${device.id}"
+                                    th:selected="${deviceId != null && deviceId == device.id}"></option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="customerName">Cliente Finale</label>
+                        <input type="text" id="customerName" name="customerName" 
+                               placeholder="Nome cliente" th:value="${customerName}">
+                    </div>
+                    <div class="filter-group">
+                        <label for="productSearch">Prodotto</label>
+                        <input type="text" id="productSearch" name="productSearch" 
+                               placeholder="Nome o codice prodotto" th:value="${productSearch}">
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">Cerca</button>
+                    <a th:href="@{/web/shipments}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+        
+        <div th:if="${shipments != null and !shipments.isEmpty()}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Destinazione</th>
+                        <th>Data Prevista</th>
+                        <th>Stato</th>
+                        <th>Tracking</th>
+                        <th>Device</th>
+                        <th>Azioni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="shipment : ${shipments}">
+                        <td th:text="${shipment.id}"></td>
+                        <td th:text="${shipment.customer != null ? shipment.customer.name : 'N/A'}"></td>
+                        <td th:text="${shipment.destinationAddress}"></td>
+                        <td th:text="${shipment.scheduledDate != null ? #temporals.format(shipment.scheduledDate, 'dd/MM/yyyy') : 'N/A'}"></td>
+                        <td>
+                            <span th:if="${shipment.status.name() == 'TO_DELIVER'}" class="badge badge-warning">Da consegnare</span>
+                            <span th:if="${shipment.status.name() == 'DELIVERED'}" class="badge badge-success">Consegnata</span>
+                        </td>
+                        <td>
+                            <span th:if="${shipment.trackingActive}" class="badge badge-success">Attivo</span>
+                            <span th:unless="${shipment.trackingActive}" class="badge badge-danger">Inattivo</span>
+                        </td>
+                        <td>
+                            <span th:if="${shipment.device != null}" th:text="'Device ' + ${shipment.device.id}"></span>
+                            <span th:unless="${shipment.device != null}" style="color: #999;">Non associato</span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a th:href="@{/web/shipment/{id}(id=${shipment.id})}" class="btn btn-info">Dettagli</a>
+                                <a th:if="${shipment.status.name() != 'DELIVERED' and shipment.device == null}" 
+                                   th:href="@{/web/shipment/{id}/allocate(id=${shipment.id})}" 
+                                   class="btn btn-success">Alloca Device</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div th:if="${shipments == null or shipments.isEmpty()}" class="empty-state">
+            <p>Nessuna spedizione trovata.</p>
+            <a th:href="@{/web/newShipment}" class="btn btn-primary" style="margin-top: 20px;">Crea la prima spedizione</a>
+        </div>
+    </div>
+</body>
+</html>

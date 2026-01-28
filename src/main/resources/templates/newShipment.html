@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuova Spedizione - SmartTrack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            margin-left: 10px;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .required {
+            color: red;
+        }
+        .products-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .product-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: end;
+        }
+        .product-row select,
+        .product-row input {
+            margin-bottom: 0;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Nuova Spedizione</h1>
+        
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        
+        <form th:action="@{/web/newShipment}" method="post" id="shipmentForm">
+            <div class="form-group">
+                <label for="customerId">Cliente Finale <span class="required">*</span></label>
+                <select id="customerId" name="customerId" required>
+                    <option value="">-- Seleziona un cliente --</option>
+                    <option th:each="customer : ${customers}" 
+                            th:value="${customer.id}" 
+                            th:text="${customer.name}"></option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="destinationAddress">Indirizzo di Destinazione <span class="required">*</span></label>
+                <input type="text" id="destinationAddress" name="destinationAddress" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="scheduledDate">Data Prevista per la Spedizione <span class="required">*</span></label>
+                <input type="date" id="scheduledDate" name="scheduledDate" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="notes">Note Aggiuntive</label>
+                <textarea id="notes" name="notes"></textarea>
+            </div>
+            
+            <div class="products-section">
+                <div class="section-title">Prodotti <span class="required">*</span></div>
+                <div id="productsContainer">
+                    <div class="product-row">
+                        <div>
+                            <label>Prodotto</label>
+                            <select name="productIds" class="product-select" required>
+                                <option value="">-- Seleziona un prodotto --</option>
+                                <option th:each="product : ${products}" 
+                                        th:value="${product.id}" 
+                                        th:text="${product.code + ' - ' + product.name}"></option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Quantità</label>
+                            <input type="number" name="quantities" min="1" value="1" required>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-danger" onclick="removeProductRow(this)" style="display: none;">Rimuovi</button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-success" onclick="addProductRow()">+ Aggiungi Prodotto</button>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <button type="submit" class="btn btn-primary">Crea Spedizione</button>
+                <a th:href="@{/web/shipments}" class="btn btn-secondary">Annulla</a>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        
+        function addProductRow() {
+            const container = document.getElementById('productsContainer');
+            const firstRow = container.querySelector('.product-row');
+            const newRow = firstRow.cloneNode(true);
+            
+            // Reset i valori
+            newRow.querySelector('select').value = '';
+            newRow.querySelector('input[type="number"]').value = 1;
+            
+            // Mostra il pulsante rimuovi
+            newRow.querySelector('.btn-danger').style.display = 'inline-block';
+            
+            // Mostra il pulsante rimuovi anche sulla prima riga se ci sono più righe
+            if (container.querySelectorAll('.product-row').length > 0) {
+                firstRow.querySelector('.btn-danger').style.display = 'inline-block';
+            }
+            
+            container.appendChild(newRow);
+        }
+        
+        function removeProductRow(button) {
+            const container = document.getElementById('productsContainer');
+            const rows = container.querySelectorAll('.product-row');
+            
+            if (rows.length > 1) {
+                button.closest('.product-row').remove();
+                
+                // Nascondi il pulsante rimuovi se rimane solo una riga
+                if (container.querySelectorAll('.product-row').length === 1) {
+                    container.querySelector('.btn-danger').style.display = 'none';
+                }
+            }
+        }
+        
+        // Validazione form
+        document.getElementById('shipmentForm').addEventListener('submit', function(e) {
+            const productSelects = document.querySelectorAll('.product-select');
+            let hasValidProduct = false;
+            
+            productSelects.forEach(select => {
+                if (select.value !== '') {
+                    hasValidProduct = true;
+                }
+            });
+            
+            if (!hasValidProduct) {
+                e.preventDefault();
+                alert('Seleziona almeno un prodotto');
+                return false;
+            }
+            
+            // Verifica che non ci siano prodotti duplicati
+            const selectedProducts = [];
+            productSelects.forEach(select => {
+                if (select.value !== '') {
+                    if (selectedProducts.includes(select.value)) {
+                        e.preventDefault();
+                        alert('Non puoi selezionare lo stesso prodotto più volte');
+                        return false;
+                    }
+                    selectedProducts.push(select.value);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dettagli Spedizione - SmartTrack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        .info-label {
+            font-weight: 600;
+            width: 200px;
+            color: #555;
+        }
+        .info-value {
+            flex: 1;
+            color: #333;
+        }
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .devices-section {
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dettagli Spedizione</h1>
+        
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        
+        <div class="info-section">
+            <div class="info-row">
+                <div class="info-label">ID:</div>
+                <div class="info-value" th:text="${shipment.id}"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Cliente:</div>
+                <div class="info-value" th:text="${shipment.customer != null ? shipment.customer.name : 'N/A'}"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Indirizzo di Destinazione:</div>
+                <div class="info-value" th:text="${shipment.destinationAddress}"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Stato Tracking:</div>
+                <div class="info-value">
+                    <span th:if="${shipment.trackingActive}" class="badge badge-success">Attivo</span>
+                    <span th:unless="${shipment.trackingActive}" class="badge badge-danger">Inattivo</span>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Data Prevista:</div>
+                <div class="info-value" th:text="${shipment.scheduledDate != null ? #temporals.format(shipment.scheduledDate, 'dd/MM/yyyy') : 'N/A'}"></div>
+            </div>
+            <div class="info-row" th:if="${shipment.deliveryDate != null}">
+                <div class="info-label">Data Consegna:</div>
+                <div class="info-value" th:text="${#temporals.format(shipment.deliveryDate, 'dd/MM/yyyy')}"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Stato:</div>
+                <div class="info-value">
+                    <span th:if="${shipment.status.name() == 'TO_DELIVER'}" class="badge badge-warning">Da consegnare</span>
+                    <span th:if="${shipment.status.name() == 'DELIVERED'}" class="badge badge-success">Consegnata</span>
+                </div>
+            </div>
+            <div class="info-row" th:if="${shipment.notes != null and !shipment.notes.isEmpty()}">
+                <div class="info-label">Note:</div>
+                <div class="info-value" th:text="${shipment.notes}"></div>
+            </div>
+            <div class="info-row" th:if="${shipment.device != null}">
+                <div class="info-label">Device Associato:</div>
+                <div class="info-value" th:text="'Device ' + ${shipment.device.id}"></div>
+            </div>
+            <div class="info-row" th:if="${shipment.createdAt != null}">
+                <div class="info-label">Data Creazione:</div>
+                <div class="info-value" th:text="${#temporals.format(shipment.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+            </div>
+            <div class="info-row" th:if="${shipment.updatedAt != null}">
+                <div class="info-label">Ultimo Aggiornamento:</div>
+                <div class="info-value" th:text="${#temporals.format(shipment.updatedAt, 'dd/MM/yyyy HH:mm')}"></div>
+            </div>
+        </div>
+        
+        <div class="devices-section" th:if="${shipment.shipmentProducts != null and !shipment.shipmentProducts.isEmpty()}">
+            <h2 style="margin-bottom: 15px;">Prodotti nella Spedizione</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Codice Prodotto</th>
+                        <th>Nome Prodotto</th>
+                        <th>Descrizione</th>
+                        <th>Quantità</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="shipmentProduct : ${shipment.shipmentProducts}">
+                        <td th:text="${shipmentProduct.product.code}"></td>
+                        <td th:text="${shipmentProduct.product.name}"></td>
+                        <td th:text="${shipmentProduct.product.description != null ? shipmentProduct.product.description : 'N/A'}"></td>
+                        <td th:text="${shipmentProduct.quantity}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="devices-section" th:if="${shipment.shipmentProducts == null or shipment.shipmentProducts.isEmpty()}">
+            <h2 style="margin-bottom: 15px;">Prodotti nella Spedizione</h2>
+            <div class="empty-state">
+                <p>Nessun prodotto associato a questa spedizione.</p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px;">
+            <a th:if="${shipment.status.name() != 'DELIVERED' and shipment.device == null}" 
+               th:href="@{/web/shipment/{id}/allocate(id=${shipment.id})}" 
+               class="btn btn-success">Alloca Device</a>
+            <form th:if="${shipment.status.name() != 'DELIVERED'}" 
+                  th:action="@{/web/shipment/{id}/markDelivered(id=${shipment.id})}" 
+                  method="post" 
+                  style="display: inline;">
+                <button type="submit" class="btn btn-primary" onclick="return confirm('Sei sicuro di voler marcare questa spedizione come consegnata? Il device verrà decommissionato.')">Marca come Consegnata</button>
+            </form>
+            <a th:href="@{/web/shipments}" class="btn btn-secondary">Torna alla Lista</a>
+            <form th:if="${shipment.status.name() != 'DELIVERED'}" 
+                  th:action="@{/web/shipment/{id}/delete(id=${shipment.id})}" 
+                  method="post" 
+                  style="display: inline;">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Sei sicuro di voler eliminare questa spedizione?')">Elimina</button>
+            </form>
+        </div>
+        
+        <div class="devices-section" th:if="${shipment.device != null}">
+            <h2 style="margin-bottom: 15px;">Device Associato</h2>
+            <div class="info-section">
+                <div class="info-row">
+                    <div class="info-label">ID Device:</div>
+                    <div class="info-value" th:text="'Device ' + ${shipment.device.id}"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Stato Device:</div>
+                    <div class="info-value">
+                        <span th:if="${shipment.device.status.name() == 'IN_USE'}" class="badge badge-warning">In Uso</span>
+                        <span th:if="${shipment.device.status.name() == 'READY'}" class="badge badge-success">Pronto</span>
+                    </div>
+                </div>
+                <div th:if="${shipment.status.name() != 'DELIVERED'}" style="margin-top: 15px;">
+                    <a th:href="@{/web/shipment/{id}/allocate(id=${shipment.id})}" 
+                       class="btn btn-warning">Cambia Device</a>
+                    <form th:action="@{/web/shipment/{shipmentId}/deallocate/{deviceId}(shipmentId=${shipment.id}, deviceId=${shipment.device.id})}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Sei sicuro di voler rimuovere questo device?')">Rimuovi Device</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="devices-section" th:if="${shipment.device == null}">
+            <h2 style="margin-bottom: 15px;">Device Associato</h2>
+            <div class="empty-state">
+                <p>Nessun device associato a questa spedizione.</p>
+                <a th:if="${shipment.status.name() != 'DELIVERED'}" 
+                   th:href="@{/web/shipment/{id}/allocate(id=${shipment.id})}" 
+                   class="btn btn-success" 
+                   style="margin-top: 10px;">Alloca un Device</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

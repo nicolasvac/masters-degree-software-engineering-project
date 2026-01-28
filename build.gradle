@@ -1,0 +1,70 @@
+plugins {
+    id 'java'
+    id 'jacoco'
+    id 'org.springframework.boot' version '3.2.2'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'it.univr.track'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    sourceCompatibility = '17'
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.seleniumhq.selenium:selenium-java:4.17.0'
+    implementation 'org.apache.commons:commons-lang3:3.18.0'
+    compileOnly 'org.projectlombok:lombok'
+    runtimeOnly 'com.h2database:h2'
+    annotationProcessor 'org.projectlombok:lombok'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation "io.github.bonigarcia:selenium-jupiter:6.3.1"
+    // Apache HttpClient 5 per WebDriverManager (richiesto da selenium-jupiter)
+    // Usa la versione compatibile con selenium-jupiter 6.3.1
+    testImplementation('org.apache.httpcomponents.client5:httpclient5:5.4.3') {
+        exclude group: 'org.apache.httpcomponents.core5', module: 'httpcore5'
+    }
+    // Usa la versione di httpcore5 compatibile con httpclient5 5.4.3 (richiede 5.3.4)
+    testImplementation 'org.apache.httpcomponents.core5:httpcore5:5.3.4'
+    
+    // Rest Assured
+    testImplementation 'io.rest-assured:rest-assured:5.3.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+
+    // JUnit 4 for unit tests
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.mockito:mockito-core:5.1.1'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.1.1'
+    // JUnit Vintage Engine to run JUnit 4 tests with JUnit Platform
+    testImplementation 'org.junit.vintage:junit-vintage-engine:5.10.0'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+test {
+    finalizedBy jacocoTestReport // report is always generated after tests run
+}
+
+jacocoTestReport {
+    dependsOn test // tests are required to run before generating the report
+}
+
