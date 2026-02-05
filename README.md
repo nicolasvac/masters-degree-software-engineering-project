@@ -289,7 +289,10 @@ Al fine di sviluppare il progetto e vederlo operativo, sarà necessario mockare 
 
 I test dovranno coprire tutti gli scenari descritti sia in formato API che in formato WEB.
 Per ogni scenario di test, dovranno essere generati il rispettivo file di test API e file di test WEB, e al loro interno contenere una funzione di test per ogni possibilità dello scenario.
-Ogni test dovrà gestire correttamente la parte di autenticazione e identificazione necessaria per lo svolgimento delle attività.
+Gli unit test sono da considerarsi whitebox.
+I test web e api sono da considerarsi integration tests eseguiti in modalità blackbox basati sulla descrizione degli scenari.
+La libreria JaCoCo produrrà un report di coverage in modalità Statement coverage e in modalità Branch coverage.
+
 
 ### UNIT
 
@@ -303,7 +306,6 @@ Ogni test dovrà estendere `it.univr.track.tests.web.AbstractWebTest`, dove dovr
 All'interno del test ogni metodo dovrà ottenere dinamicamente il proprio webDriver in base al browser disponibile nel host.
 Ogni metodo di test dovrà utilizzare dei "Page Object Model" (maggiori informazioni disponibili nella documentazione ufficiale di Selenium https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/) che dovranno essere sviluppati all'interno di `it.univr.track.web.objects` ed estendere `it.univr.track.web.objects.AbstractPageObject` dove dovranno essere implementati eventuali metodi comuni a tutti gli oggetti PageObject.
 Per modernizzare lo sviluppo dei test, verrà utilizzata l'integrazione `selenium-jupiter` disponibile qui https://github.com/bonigarcia/selenium-jupiter .
-
 
 #### Osservazioni
 
